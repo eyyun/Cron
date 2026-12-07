@@ -1,0 +1,73 @@
+================================================================
+  CRON v1.0.0 — GTA VI Türkçe Mod Menü / Trainer
+  (larp, GIMZZY build, larp-amd, VIctory, foxhound & darner)
+================================================================
+
+Sadece hikaye (çevrimdışı) modu içindir. Çevrimiçi oyuna dokunmaz.
+ACDevkit/Kerosene v0.9.1-alpha tabanlı Türkçe + özel tasarımlı sürümdür (MIT).
+
+
+----------------------------------------------------------------
+YÖNTEM 1 (EN KOLAY): OYUN ZATEN AÇIKKEN TEK TIKLA AKTİF ETME
+----------------------------------------------------------------
+Oyununu kapatmana gerek yok!
+
+1. Bu zip dosyasını istediğin bir klasöre çıkar (örneğin Masaüstü\Cron).
+2. Oyunun açık değilse oyunu aç — zaten açıksa direkt 3. adıma geç.
+3. Klasördeki "Cron-AktifEt.cmd" dosyasına çift tıkla!
+   - Çalışan larp / VIctory / darner / foxhound sürecini otomatik bulur.
+   - ViceHook + Cron'u oyuna canlı olarak bağlar (oyunu yeniden başlatmaz).
+   - Oyun henüz açık değilse açılana kadar bekler, açılınca otomatik bağlanır.
+4. Oyun penceresine dön:
+   - Sağ üstte "Cron v1.0.0 hazır" bildirimi görünür.
+   - Menüyü açmak için F5 tuşuna bas! (Gamepad: RB + Sol Ok)
+
+Not: Eğer oyunu Yönetici olarak açtıysan, Cron-AktifEt.cmd'ye sağ tıklayıp
+"Yönetici olarak çalıştır" demen yeterlidir.
+
+
+----------------------------------------------------------------
+YÖNTEM 2: KALICI KURULUM (HER AÇILIŞTA OTOMATİK YÜKLENSİN)
+----------------------------------------------------------------
+1. Oyun kapalıyken "Cron-KaliciKur.cmd" dosyasına çift tıkla.
+2. larp klasörünü seç (içinde play.cmd / series-s.cmd / bin\larp.exe olan klasör).
+3. Kurulum bitince oyunu her zamanki gibi aç — Cron her seferinde otomatik açılır!
+
+Elle kurmak istersen zip içindeki "bin" ve "mods" klasörlerini larp klasörüne
+kopyala (larp'ın hiçbir kendi dosyasının üzerine yazmaz):
+  larp\bin\xinput1_4.dll
+  larp\mods\ViceHook.dll
+  larp\mods\Cron.asi
+  larp\mods\Cron\
+
+
+----------------------------------------------------------------
+KONTROLLER
+----------------------------------------------------------------
+  Menüyü Aç / Kapat  : F5  (VIctory: F7, darner: F6, Gamepad: RB + Sol Ok)
+  Yukarı / Aşağı     : Ok tuşları (veya Numpad 8 / 2, D-Pad)
+  Değer Değiştir     : Sol / Sağ Ok (uzun listelerde sayfa atlar)
+  Seç / Onayla       : Enter  (Gamepad: A / Çarpı)
+  Geri               : Backspace  (Gamepad: B / Daire)
+  Hayalet Gözlemci   : F4
+  Noclip (Uçma)      : F11
+  Birinci Şahıs      : F12
+  Temiz Kayıt (OBS)  : F8  (tüm Cron çizimlerini gizler)
+  Canlı Yenileme     : Insert
+
+Tüm kısayolları "Menü Ayarları > Kısayol Tuşları" altından değiştirebilirsin.
+
+
+----------------------------------------------------------------
+KALDIRMA
+----------------------------------------------------------------
+"Cron-Kaldir.cmd" dosyasına çift tıkla (veya larp içinden bin\xinput1_4.dll ile
+mods\ klasörünü sil).
+
+
+----------------------------------------------------------------
+KAYNAK & LİSANSLAR
+----------------------------------------------------------------
+  Repo       : https://github.com/eyyun/Cron
+  Taban      : ACDevkit/Kerosene v0.9.1-alpha (MIT)
+  ScriptHook : ViceHook (0x000NULL/vicehook, MIT)

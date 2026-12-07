@@ -1,0 +1,21 @@
+CRON ÖZEL TEMALAR
+=================
+
+Bu klasöre (mods\Cron\themes\) bıraktığın her .ini dosyası otomatik olarak
+"Menü Ayarları > Tema / Renk" listesinde görünür.
+
+Oyun açıkken bir tema dosyasını düzenleyip kaydettiğinde, 1 saniye içinde
+canlı olarak yenilenir!
+
+Örnek anahtarlar:
+  name = Tema Adı
+  accent = #FF2E54
+  accent2 = #FF9F2E
+  banner_top = #330B18FF
+  banner_bottom = #0B0C12FF
+  panel = #0B0C12E8
+  border_color = #FF2E5448
+  border_width = 1.0
+  glow_color = #FF2E5422
+  glow_size = 5.0
+  snow = 0
