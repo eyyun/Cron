@@ -1,5 +1,5 @@
 ================================================================
-  CRON v1.2.1 — GTA VI Türkçe Mod Menü / Trainer + 3D Recep İvedik & Fiat 126 Bis
+  CRON v1.2.2 — GTA VI Türkçe Mod Menü / Trainer + 3D Recep İvedik & Fiat 126 Bis
   (larp, GIMZZY build, larp-amd, VIctory, foxhound & darner)
 ================================================================
 
@@ -19,7 +19,7 @@ Oyununu kapatmana gerek yok!
    - ViceHook + Cron'u oyuna canlı olarak bağlar (oyunu yeniden başlatmaz).
    - Oyun henüz açık değilse açılana kadar bekler, açılınca otomatik bağlanır.
 4. Oyun penceresine dön:
-   - Sağ üstte "Cron v1.2.1 hazır" bildirimi görünür.
+   - Sağ üstte "Cron v1.2.2 hazır" bildirimi görünür.
    - Menüyü açmak için F5 tuşuna bas! (Gamepad: RB + Sol Ok)
 
 Not: Eğer oyunu Yönetici olarak açtıysan, Cron-AktifEt.cmd'ye sağ tıklayıp
@@ -41,14 +41,15 @@ kopyala (larp'ın hiçbir kendi dosyasının üzerine yazmaz):
   larp\mods\Cron\           (models\recep_ivedik.glb, vehicles\fiat_126_bis.glb, avatar3d.ini, temalar, konumlar)
 
 Not: Özel 3D Karakter (Recep İvedik) ve Özel 3D Araç (Fiat 126 Bis 34 KYA 45)
-çizimi için 3D köprü destekli larp.exe gerekir:
-  - "Cron-KaliciKur.cmd" veya tek başına "Cron-3DMotorKur.cmd" çalıştırdığında
-    mevcut larp.exe yedeklenir (larp.exe.cron-orig) ve açık kaynak (GPL-3.0)
-    https://github.com/eyyun/larp/releases/tag/avatar3d-v1.2.1 sürümü
-    SHA-256 doğrulamasıyla tek tıkla otomatik kurulur!
-  - "Cron-Kaldir.cmd" orijinal larp.exe dosyanı yedekten geri yükler.
-  - 3D motor olmadan açsan bile Jason ve araçlar görünmez kalmaz; tüm diğer
-    trainer, Türkçe menü ve vitrin özellikleri normal şekilde çalışır.
+modelleri, Cron v1.2.2 içindeki Evrensel D3D12 motoru sayesinde modifiyesiz
+larp, Gimzzy, VIctory, darner ve foxhound sürümlerinde HİÇBİR .exe yaması
+gerektirmeden tek tıkla otomatik çizilir!
+
+İsteğe bağlı (Katman 1): Gerçek sahne derinliği (duvar arkası gizleme) ve canlı
+HDR gökyüzü ışığı da istersen "Cron-3DMotorKur.cmd" aracını çalıştırarak
+Standart larp veya Gimzzy V4.0.4 için açık kaynak Katman 1 larp.exe'yi
+(https://github.com/eyyun/larp/releases) yedekli ve SHA-256 doğrulamalı
+olarak kurabilirsin ("Cron-Kaldir.cmd" her zaman orijinali geri yükler).
 
 
 ----------------------------------------------------------------

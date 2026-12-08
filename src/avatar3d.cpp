@@ -8,6 +8,7 @@
 
 #include "kerosene.h"
 #include "avatar3d.h"
+#include "avatar3d_dx12.h"
 
 #include <algorithm>
 #include <cmath>
@@ -778,14 +779,18 @@ Config& config() { return g_cfg; }
 
 std::string statusLine() {
     if (!g_shared) return "Paylaşımlı bellek yok";
-    if (g_shared->gpuHeartbeat == 0) return "larp-gpu 3D yok (Cron-3DMotorKur.cmd)";
-    if (g_shared->gpuStatusText[0] != '\0') return std::string(g_shared->gpuStatusText);
-    return util::fmt("larp-gpu D3D12 (%ux%u • %s)", g_shared->gpuWidth, g_shared->gpuHeight,
-                     g_shared->gpuDepthOk ? "Depth OK" : "Depth Yok");
+    if (g_shared->gpuHeartbeat != 0) {
+        if (g_shared->gpuStatusText[0] != '\0') return std::string(g_shared->gpuStatusText);
+        return util::fmt("larp-gpu D3D12 (%ux%u • %s)", g_shared->gpuWidth, g_shared->gpuHeight,
+                         g_shared->gpuDepthOk ? "Depth OK" : "Depth Yok");
+    }
+    if (avatar3d_dx12::heartbeat() != 0) return std::string(avatar3d_dx12::statusText());
+    return "Evrensel D3D12 bekleniyor";
 }
 
 std::string boneStatusLine() {
-    if (!g_shared || g_shared->gpuHeartbeat == 0) return "Bekleniyor";
+    if (!g_shared || (g_shared->gpuHeartbeat == 0 && avatar3d_dx12::heartbeat() == 0)) return "Bekleniyor";
+    if (g_shared->gpuHeartbeat == 0) return "CANLI (Evrensel D3D12)";
     if (g_shared->gpuLiveBones >= 10)
         return util::fmt("CANLI (%u/17 • 0ms GPU)", g_shared->gpuLiveBones);
     return g_cfg.liveBones ? "Prosedürel (otomatik)" : "Prosedürel (seçili)";
@@ -793,6 +798,7 @@ std::string boneStatusLine() {
 
 void load() {
     ensureSharedMemory();
+    avatar3d_dx12::ensureHooks();
     util::Ini ini;
     ini.load(util::dataDir() + L"avatar3d.ini");
     g_cfg.charPreset     = std::max(0, std::min(3, ini.geti("char_preset", 0)));
@@ -845,7 +851,9 @@ void recoverAfterReload() {
     }
 }
 
-void shutdown() {
+void shutdown(bool processTerminating) {
+    avatar3d_dx12::shutdown(processTerminating);
+    if (processTerminating) return;
     restorePed(game::me());
     unbindVehicle();
     restoreVeh(game::vehicle());
@@ -870,6 +878,7 @@ void shutdown() {
 void tick(double now, float dt) {
     ensureSharedMemory();
     if (!g_shared) return;
+    avatar3d_dx12::ensureHooks();
     const float safeDt = (dt > 0.0005f && dt < 0.25f) ? dt : (1.f / 30.f);
 
     Ped ped = game::me();
@@ -883,7 +892,7 @@ void tick(double now, float dt) {
         }
     }
 
-    const bool gpuBridgeLive = (g_shared->gpuHeartbeat != 0);
+    const bool anyRendererLive = (g_shared->gpuHeartbeat != 0) || (avatar3d_dx12::heartbeat() != 0);
 
     // Track persistent bound vehicle:
     //  * TargetMode 0 ("Jason'ın Aracı"): automatically finds & replaces Jason's default '70 Ganado
@@ -902,7 +911,7 @@ void tick(double now, float dt) {
                               (unsigned long long)game::modelOf(jcar), g_vehGroundOffset);
                     // Automatically swap parked giant Ganado pickup -> exact compact Fiat hitbox chassis
                     // ONLY once larp-gpu 3D renderer heartbeat is confirmed live!
-                    if (gpuBridgeLive && jcar != g_spawnedFiatVeh && !g_autoSwapTried && (!game::exists(curVeh) || curVeh != jcar)) {
+                    if (anyRendererLive && jcar != g_spawnedFiatVeh && !g_autoSwapTried && (!game::exists(curVeh) || curVeh != jcar)) {
                         swapGanadoToCompactFiat(jcar);
                     }
                 }
@@ -977,7 +986,7 @@ void tick(double now, float dt) {
     const bool usingPhone = wantChar && game::exists(ped)
                             && game::nativeOk(0x7D0DA88AD501AD08ull)
                             && (PED::IS_PED_RUNNING_MOBILE_PHONE_TASK(ped, FALSE) != FALSE);
-    if (gpuBridgeLive) {
+    if (anyRendererLive) {
         g_noBridgeTicks = 0;
         if (wantChar) applyPedHide(ped);
         else restorePed(ped);
@@ -985,20 +994,20 @@ void tick(double now, float dt) {
         if (wantVeh) applyVehHide(activeVeh);
         else restoreVeh(activeVeh);
     } else {
-        // Never turn the player/car invisible on stock larp.exe / VIctory / darner!
+        // Never turn the player/car invisible while neither Tier 1 nor Tier 2 rendered yet!
         restorePed(ped);
         restoreVeh(activeVeh);
         if ((wantChar || wantVeh) && !g_warnedNoGpuBridge) {
             ++g_noBridgeTicks;
-            if (g_noBridgeTicks >= 90u) {
+            if (g_noBridgeTicks >= 180u) {
                 g_warnedNoGpuBridge = true;
-                util::log("avatar3d: gpuHeartbeat==0 after 90 ticks; keeping original ped/vehicle visible");
-                util::notify("3D Recep/Fiat motoru yok — Jason gorunur kaldi. Cron-3DMotorKur.cmd calistirin.");
+                util::log("avatar3d: no Tier 1/Tier 2 D3D12 renderer heartbeat after 180 ticks (%s)", avatar3d_dx12::statusText());
             }
         }
     }
 
     if (!wantChar && !wantVeh) {
+        avatar3d_dx12::updateInput(avatar3d_dx12::FrameInput{});
         if (g_shared->flags != 0) {
             g_shared->flags = 0;
             g_shared->charPreset = 0;
@@ -1223,6 +1232,41 @@ void tick(double now, float dt) {
 
     g_shared->flags = flags;
     ++g_shared->seq;
+
+    avatar3d_dx12::FrameInput dxIn{};
+    dxIn.flags = flags;
+    dxIn.charPreset = g_cfg.charPreset;
+    dxIn.charScale = g_cfg.charScale;
+    dxIn.charZOffset = g_cfg.charZOffset;
+    dxIn.charGlbSeq = g_charGlbSeq;
+    dxIn.vehPreset = g_cfg.vehPreset;
+    dxIn.vehScale = g_cfg.vehScale;
+    dxIn.vehZOffset = g_cfg.vehZOffset;
+    dxIn.vehGlbSeq = g_vehGlbSeq;
+    dxIn.gameBase = base;
+    dxIn.pedPtr = pedPtr;
+    dxIn.skelPtr = g_cachedSkelPtr;
+    dxIn.vehPtr = vehPtr;
+    for (int i = 0; i < kJointCount; ++i) dxIn.boneIdx[i] = g_cachedBoneIdx[i];
+    dxIn.clockHours = g_shared->clockHours;
+    dxIn.pedSpeed = g_shared->pedSpeed;
+    dxIn.pedInAir = g_shared->pedInAir;
+    dxIn.pedInVeh = g_shared->pedInVeh;
+    dxIn.groundZ = g_shared->groundZ;
+    dxIn.hasGroundZ = g_shared->hasGroundZ;
+    dxIn.vehSpeed = g_shared->vehSpeed;
+    dxIn.vehSteer = g_shared->vehSteer;
+    dxIn.vehDoorFL = g_shared->vehDoorFL;
+    dxIn.vehDoorFR = g_shared->vehDoorFR;
+    dxIn.vehGroundOffset = g_shared->vehGroundOffset;
+    dxIn.vehLights = g_shared->vehLights;
+    dxIn.pedActionMask = g_shared->pedAiming;
+    dxIn.vehAccel = g_shared->vehAccel;
+    dxIn.gpuBridgeHeartbeat = g_shared->gpuHeartbeat;
+    dxIn.pauseOrFadedOut = ui::hidden() || (CAM::IS_SCREEN_FADED_OUT() != FALSE);
+    std::memcpy(dxIn.charGlbPath, g_shared->charGlbPath, sizeof(dxIn.charGlbPath));
+    std::memcpy(dxIn.vehGlbPath, g_shared->vehGlbPath, sizeof(dxIn.vehGlbPath));
+    avatar3d_dx12::updateInput(dxIn);
 }
 
 int buildMenu() {

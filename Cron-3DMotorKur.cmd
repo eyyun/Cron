@@ -1,18 +1,25 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title Cron v1.2.1 - Recep Ivedik ve Fiat 126 Bis 3D Motor Kurulumu
+title Cron v1.2.2 - Opsiyonel Gelismis 3D Motor Kurulumu (larp ve Gimzzy V4.0.4)
 cd /d "%~dp0"
 
-set "LARP_URL=https://github.com/eyyun/larp/releases/download/avatar3d-v1.2.1/larp.exe"
-set "LARP_SHA256=F25DA574E8DB7F3DFCF81419FB89A2B896E03C6075E87E98201DE07883C33ACD"
+set "STD_URL=https://github.com/eyyun/larp/releases/download/avatar3d-v1.2.1/larp.exe"
+set "STD_SHA256=F25DA574E8DB7F3DFCF81419FB89A2B896E03C6075E87E98201DE07883C33ACD"
+
+set "GIMZZY_URL=https://github.com/eyyun/larp/releases/download/gimzzy-v4.0.4-avatar3d/larp.exe"
+set "GIMZZY_SHA256=3433D4DB6A60B2D6511DAFB9F0A381CEEC547F11864CF1036DD04BB825991AC9"
 
 echo.
 echo  ========================================================
-echo   CRON v1.2.1 - 3D Motor Kurulumu (Recep ve Fiat 126 Bis)
+echo   CRON v1.2.2 - Opsiyonel Gelismis 3D Motor Kurulumu
 echo  ========================================================
 echo.
-echo   Acik kaynak GPL-3.0: https://github.com/eyyun/larp/releases/tag/avatar3d-v1.2.1
+echo   Bilgi: Cron v1.2.2 icindeki Evrensel D3D12 motoru sayesinde
+echo   modifiyesiz larp / Gimzzy / VIctory / darner'da zaten 3D calisir!
+echo   Bu arac istege bagli olarak gercek duvar derinlik gizlemesi
+echo   ve HDR gokyuzu isiklandirmali Katman 1 larp.exe yukler:
+echo   https://github.com/eyyun/larp/releases
 echo.
 
 set "TARGET=%~1"
@@ -31,13 +38,13 @@ if defined TARGET (
 
 :ask_dir
 if not defined TARGET (
-    set /p "TARGET= larp klasorunun tam yolunu yaz (ornek: C:\larp veya X:\larp): "
+    set /p "TARGET= larp veya Gimzzy klasorunun tam yolunu yaz (ornek: C:\larp): "
 )
 set "TARGET=%TARGET:"=%"
 if "%TARGET:~-1%"=="\" set "TARGET=%TARGET:~0,-1%"
 
 if not exist "%TARGET%\bin\larp.exe" (
-    echo  [UYARI] "%TARGET%\bin\larp.exe" bulunamadi! Dogru larp klasorunu secin.
+    echo  [UYARI] "%TARGET%\bin\larp.exe" bulunamadi! Dogru klasoru secin.
     set "TARGET="
     goto ask_dir
 )
@@ -48,11 +55,11 @@ set "ORIG=%TARGET%\bin\larp.exe.cron-orig"
 powershell -NoProfile -Command "$b=[IO.File]::ReadAllBytes('%EXE%'); $m=[Text.Encoding]::ASCII.GetBytes('LarpAvatar3D_v1'); $ok=$false; for($i=0;$i -le $b.Length-$m.Length;$i++){ if($b[$i] -eq $m[0]){ $match=$true; for($j=1;$j -lt $m.Length;$j++){ if($b[$i+$j] -ne $m[$j]){ $match=$false; break } }; if($match){ $ok=$true; break } } }; if($ok){ exit 0 } else { exit 1 }"
 if not errorlevel 1 (
     echo.
-    echo  [OK] "%EXE%" zaten 3D Recep Ivedik ve Fiat 126 Bis motoru ile uyumlu!
+    echo  [OK] "%EXE%" zaten Gelismis Katman 1 3D motorunu iceriyor!
     if not exist "%ORIG%" goto already_ok
     goto ask_restore
 )
-goto need_install
+goto detect_variant
 
 :already_ok
 if "%~1"=="" pause
@@ -65,13 +72,23 @@ if /i "%RESTORE%"=="e" goto do_restore
 if "%~1"=="" pause
 exit /b 0
 
-:need_install
+:detect_variant
+powershell -NoProfile -Command "$b=[IO.File]::ReadAllBytes('%EXE%'); $m=[Text.Encoding]::ASCII.GetBytes('GIMZZY'); $ok=$false; for($i=0;$i -le $b.Length-$m.Length;$i++){ if($b[$i] -eq $m[0]){ $match=$true; for($j=1;$j -lt $m.Length;$j++){ if($b[$i+$j] -ne $m[$j]){ $match=$false; break } }; if($match){ $ok=$true; break } } }; if($ok){ exit 0 } else { exit 1 }"
+if not errorlevel 1 (
+    set "VARIANT=Gimzzy V4.0.4"
+    set "LARP_URL=%GIMZZY_URL%"
+    set "LARP_SHA256=%GIMZZY_SHA256%"
+) else (
+    set "VARIANT=Standart larp"
+    set "LARP_URL=%STD_URL%"
+    set "LARP_SHA256=%STD_SHA256%"
+)
 
 echo.
-echo  Mevcut larp.exe 3D Avatar koprusunu icermiyor ^(varsayilan larp^).
-set /p "GO= 3D motorlu larp.exe otomatik indirilip yedekli kurulsun mu? [E/h, Enter=Evet]: "
+echo  Algilanan surum: %VARIANT%
+set /p "GO= %VARIANT% icin Katman 1 [Derinlik + HDR] larp.exe indirilsin mi? [E/h, Enter=Evet]: "
 if /i "%GO%"=="h" (
-    echo  Iptal edildi. Not: 3D motor olmadan Cron Jason/araci gizlemeden calismaya devam eder.
+    echo  Atlandi. Cron dahili Evrensel D3D12 motoru ile 3D calismaya devam edecektir.
     if "%~1"=="" pause
     exit /b 0
 )
@@ -80,7 +97,6 @@ powershell -NoProfile -Command "if (Get-Process -Name larp -ErrorAction Silently
 if errorlevel 1 (
     echo.
     echo  [UYARI] larp.exe su anda acik! larp.exe degisimi icin once oyunu kapatin.
-    echo  Oyunu kapattiktan sonra Cron-3DMotorKur.cmd dosyasini tekrar calistirin.
     if "%~1"=="" pause
     exit /b 1
 )
@@ -106,19 +122,15 @@ if not exist "%ORIG%" (
 
 move /y "%DL%" "%EXE%" >nul
 if errorlevel 1 (
-    echo  [HATA] "%EXE%" uzerine yazilamadi! Yonetici olarak veya oyun kapaliyken deneyin.
+    echo  [HATA] "%EXE%" uzerine yazilamadi!
     if "%~1"=="" pause
     exit /b 1
 )
 
 echo.
 echo  ========================================================
-echo   [BASARILI] 3D MOTOR KURULDU!
+echo   [BASARILI] %VARIANT% Katman 1 3D MOTOR KURULDU!
 echo  ========================================================
-echo   Artik oyunu baslatip Recep Ivedik ve Fiat 126 Bis modunu
-echo   birebir 3D motor ici isiklandirma ve golgelerle oynayabilirsin!
-echo   ^(Kaldirmak icin Cron-Kaldir.cmd veya Cron-3DMotorKur.cmd kullan.^)
-echo.
 if "%~1"=="" pause
 exit /b 0
 

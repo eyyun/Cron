@@ -1,12 +1,12 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title Cron v1.2.1 - Kaldirici
+title Cron v1.2.2 - Kaldirici
 cd /d "%~dp0"
 
 echo.
 echo  ========================================================
-echo   CRON v1.2.1 - Kaldirma Araci
+echo   CRON v1.2.2 - Kaldirma Araci
 echo  ========================================================
 echo.
 

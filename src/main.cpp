@@ -138,7 +138,7 @@ void uiMain() {
 }
 }  // namespace
 
-BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
+BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID lpReserved) {
     switch (reason) {
     case DLL_PROCESS_ATTACH:
         g_module = module;
@@ -148,7 +148,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         keyboardHandlerRegister(ui::onKeyboard);
         break;
     case DLL_PROCESS_DETACH:
-        avatar3d::shutdown();
+        avatar3d::shutdown(lpReserved != nullptr);
         firstperson::shutdown();
         keyboardHandlerUnregister(ui::onKeyboard);
         scriptUnregister(module);

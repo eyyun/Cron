@@ -52,7 +52,7 @@ void load();
 void save();
 void tick(double now, float dt);
 void recoverAfterReload();
-void shutdown();
+void shutdown(bool processTerminating = false);
 
 std::string statusLine();
 std::string boneStatusLine();

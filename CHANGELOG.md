@@ -1,5 +1,11 @@
 # Cron (Kerosene tabanlı) Değişiklik Günlüğü
 
+## Cron 1.2.2 (2026-12-08)
+
+Yeni
+- **Evrensel Motor-Bağımsız 3D Çizici (`src/avatar3d_dx12.cpp` + `src/avatar3d_model.cpp`):** Artık **modifiyesiz `larp`**, **modifiyesiz `Gimzzy`**, **`VIctory`**, **`darner`** veya **`foxhound`** üzerinde bile **hiçbir `.exe` yaması veya ek kurulum gerektirmeden** doğrudan `IDXGISwapChain::Present` D3D12 hattı üzerinden **Recep İvedik & Fiat 126 Bis (`34 KYA 45`)** 3D modelleri, 17 canlı `crSkeleton` kemik takibi, dönen tekerlekler, açılan kapılar ve far/stop lambaları otomatik çalışır!
+- **Çift Katmanlı Otomatik Geçiş:** Eğer kullanıcı isterse opsiyonel [`Cron-3DMotorKur.cmd`](Cron-3DMotorKur.cmd) ile hem **Standart `larp`** hem de **`GimzzyLarp V4.0.4`** için gerçek duvar-arkası sahne derinliği + HDR gökyüzü yansımalı Katman 1 `larp.exe` (`eyyun/larp` `avatar3d-v1.2.1` / `gimzzy-v4.0.4-avatar3d`) kurabilir; `Cron.asi` bunu otomatik algılayıp sıfır çakışmayla Katman 1'e devreder.
+
 ## Cron 1.2.1 (2026-12-08)
 
 Düzeltilenler & İyileştirmeler

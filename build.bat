@@ -45,7 +45,9 @@ set "VHLIBDIR=%~dp0build"
 :have_lib
 
 echo [1/2] Cron.asi derleniyor...
-cl /nologo /std:c++17 /O2 /EHsc /MT /LD /utf-8 /W3 /D_CRT_SECURE_NO_WARNINGS /I"%VICEHOOK_SDK%\inc" /Isrc /Fobuild\ src\*.cpp /link /LIBPATH:"%VHLIBDIR%" ViceHook.lib user32.lib gdi32.lib /OUT:build\Cron.asi
+cl /nologo /O2 /MT /LD /W0 /Ithird_party\minhook\include /c /Fobuild\ third_party\minhook\src\buffer.c third_party\minhook\src\hook.c third_party\minhook\src\trampoline.c third_party\minhook\src\hde\hde64.c
+if errorlevel 1 goto fail
+cl /nologo /std:c++17 /O2 /EHsc /MT /LD /utf-8 /W3 /D_CRT_SECURE_NO_WARNINGS /I"%VICEHOOK_SDK%\inc" /Isrc /Ithird_party\minhook\include /Fobuild\ src\*.cpp build\buffer.obj build\hook.obj build\trampoline.obj build\hde64.obj /link /LIBPATH:"%VHLIBDIR%" ViceHook.lib user32.lib gdi32.lib d3d12.lib dxgi.lib d3dcompiler.lib windowscodecs.lib ole32.lib /OUT:build\Cron.asi
 if errorlevel 1 goto fail
 
 echo [2/2] CronAktifEt.exe (canli enjektor) derleniyor...
