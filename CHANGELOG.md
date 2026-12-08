@@ -1,5 +1,15 @@
 # Cron (Kerosene tabanlı) Değişiklik Günlüğü
 
+## Cron 1.2.1 (2026-12-08)
+
+Düzeltilenler & İyileştirmeler
+- **Doğal Animasyon Hızı & Kamera Kararlılığı (`src/avatar3d.cpp`):** Her kare çağrılan `FORCE_PED_AI_AND_ANIMATION_UPDATE` kaldırıldı; karakter zıplarken, tırmanırken veya senaryo animasyonlarına girerken animasyonların ~2 kat hızlı oynaması ve kameranın rastgele fırlaması tamamen giderildi.
+- **Recep İvedik V7B İskelet & Omuz Düzeltmesi (`data/models/recep_ivedik.glb`):** Tarama modelindeki gövde-koltuk altı yapışması cerrahi olarak ayrıldı (`z = 1.045–1.320` arası temiz gövde/kol kapağı ve turuncu gömlek UV'si), anatomik `Shoulder` / köprücük kemiği ağırlıkları eklendi ve T-pose/aksiyon pozlarında omuz çökmesi giderildi.
+- **Ganado → Fiat 126 Bis Çakışma & Batma Koruması:** Orijinal `'70 Ganado` kamyoneti `+45 m` yukarıda kilitli/görünmez/çarpışmasız tutulur ve kompakt `futo` şasisi 160 ms broadphase beklemesinden sonra 4 saniyelik batma korumasıyla (`g_fiatWatchUntil`) güvenle zemine oturtulur.
+- **Telefon & Selfie Modu Görünürlüğü:** Akıllı telefon açıkken (`char_hide_v2=1`) Jason'ın tekrar görünmesini engellemek için görünmezlik yalnızca ped üzerinde tutulurken eldeki telefon ve silahların görünür kalması sağlandı (`keepHeldPropsVisible`).
+
+- **Tek Tıkla 3D Motor Kurulumu & Güvenli Yedek (`Cron-3DMotorKur.cmd` / `Cron-KaliciKur.cmd`):** Standart `larp.exe` üzerinde çalıştırıldığında Jason/araç görünmez kalmaz; kurulum aracı `larp.exe` içinde `Local\LarpAvatar3D_v1` desteği yoksa orijinal dosyayı `bin\larp.exe.cron-orig` olarak yedekler ve açık kaynak (`GPL-3.0`) `eyyun/larp` 3D motor derlemesini SHA-256 doğrulamasıyla tek tıkla kurar (`Cron-Kaldir.cmd` geri yükler).
+
 ## Cron 1.2.0 (2026-12-08)
 
 Yeni

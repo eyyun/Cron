@@ -1,12 +1,12 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title Cron v1.0.0 - Kalici Kurulum (larp / GIMZZY)
+title Cron v1.2.1 - Kalici Kurulum (larp / GIMZZY)
 cd /d "%~dp0"
 
 echo.
 echo  ========================================================
-echo   CRON v1.0.0 - Kalici Kurulum (Her Acilista Otomatik)
+echo   CRON v1.2.1 - Kalici Kurulum (Her Acilista Otomatik)
 echo  ========================================================
 echo.
 
@@ -65,11 +65,15 @@ if exist "%TARGET%\mods\Kerosene.asi" (
 )
 
 echo.
+echo  [4/4] Recep Ivedik ve Fiat 126 Bis 3D motor destegi kontrol ediliyor...
+if exist "%~dp0Cron-3DMotorKur.cmd" call "%~dp0Cron-3DMotorKur.cmd" "%TARGET%"
+
+echo.
 echo  ========================================================
 echo   [BASARILI] CRON KALICI OLARAK KURULDU!
 echo  ========================================================
 echo   Oyunu normal sekilde baslat (play.cmd / series-s.cmd / series-x.cmd).
-echo   Oyuna girdiginde sag ustte "Cron v1.0.0 hazir" bildirimi gorunur.
+echo   Oyuna girdiginde sag ustte "Cron v1.2.1 hazir" bildirimi gorunur.
 echo.
 echo   Menuyu Ac / Kapat : F5   (Gamepad: RB + Sol Ok)
 echo   Noclip (Ucma)     : F11

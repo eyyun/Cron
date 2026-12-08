@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Cron v1.2.0 - Canli Mod Menu Aktif Edici (TR)
+title Cron v1.2.1 - Canli Mod Menu Aktif Edici (TR)
 cd /d "%~dp0"
 if exist "CronAktifEt.exe" (
     "CronAktifEt.exe" %*

@@ -166,6 +166,8 @@ float g_fiatSpawnGroundZ = 0.f;
 float g_fiatSpawnBottom = 0.44f;
 double g_fiatWatchUntil = 0.0;
 int g_fiatRescues = 0;
+bool g_warnedNoGpuBridge = false;
+uint32_t g_noBridgeTicks = 0;
 
 bool isJasonDefaultCar(const Vehicle& v) {
     if (!game::exists(v)) return false;
@@ -776,7 +778,7 @@ Config& config() { return g_cfg; }
 
 std::string statusLine() {
     if (!g_shared) return "Paylaşımlı bellek yok";
-    if (g_shared->gpuHeartbeat == 0) return "larp-gpu 3D bekleniyor";
+    if (g_shared->gpuHeartbeat == 0) return "larp-gpu 3D yok (Cron-3DMotorKur.cmd)";
     if (g_shared->gpuStatusText[0] != '\0') return std::string(g_shared->gpuStatusText);
     return util::fmt("larp-gpu D3D12 (%ux%u • %s)", g_shared->gpuWidth, g_shared->gpuHeight,
                      g_shared->gpuDepthOk ? "Depth OK" : "Depth Yok");
@@ -881,6 +883,8 @@ void tick(double now, float dt) {
         }
     }
 
+    const bool gpuBridgeLive = (g_shared->gpuHeartbeat != 0);
+
     // Track persistent bound vehicle:
     //  * TargetMode 0 ("Jason'ın Aracı"): automatically finds & replaces Jason's default '70 Ganado
     //    even while parked in the driveway before you ever enter it (other traffic cars stay normal!).
@@ -896,8 +900,9 @@ void tick(double now, float dt) {
                     bindVehicle(jcar);
                     util::log("avatar3d: Jason's default vehicle auto-replaced (model=0x%016llX, bottom=%.2fm)",
                               (unsigned long long)game::modelOf(jcar), g_vehGroundOffset);
-                    // Automatically swap parked giant Ganado pickup -> exact compact Fiat hitbox chassis!
-                    if (jcar != g_spawnedFiatVeh && !g_autoSwapTried && (!game::exists(curVeh) || curVeh != jcar)) {
+                    // Automatically swap parked giant Ganado pickup -> exact compact Fiat hitbox chassis
+                    // ONLY once larp-gpu 3D renderer heartbeat is confirmed live!
+                    if (gpuBridgeLive && jcar != g_spawnedFiatVeh && !g_autoSwapTried && (!game::exists(curVeh) || curVeh != jcar)) {
                         swapGanadoToCompactFiat(jcar);
                     }
                 }
@@ -972,11 +977,26 @@ void tick(double now, float dt) {
     const bool usingPhone = wantChar && game::exists(ped)
                             && game::nativeOk(0x7D0DA88AD501AD08ull)
                             && (PED::IS_PED_RUNNING_MOBILE_PHONE_TASK(ped, FALSE) != FALSE);
-    if (wantChar) applyPedHide(ped);
-    else restorePed(ped);
+    if (gpuBridgeLive) {
+        g_noBridgeTicks = 0;
+        if (wantChar) applyPedHide(ped);
+        else restorePed(ped);
 
-    if (wantVeh) applyVehHide(activeVeh);
-    else restoreVeh(activeVeh);
+        if (wantVeh) applyVehHide(activeVeh);
+        else restoreVeh(activeVeh);
+    } else {
+        // Never turn the player/car invisible on stock larp.exe / VIctory / darner!
+        restorePed(ped);
+        restoreVeh(activeVeh);
+        if ((wantChar || wantVeh) && !g_warnedNoGpuBridge) {
+            ++g_noBridgeTicks;
+            if (g_noBridgeTicks >= 90u) {
+                g_warnedNoGpuBridge = true;
+                util::log("avatar3d: gpuHeartbeat==0 after 90 ticks; keeping original ped/vehicle visible");
+                util::notify("3D Recep/Fiat motoru yok — Jason gorunur kaldi. Cron-3DMotorKur.cmd calistirin.");
+            }
+        }
+    }
 
     if (!wantChar && !wantVeh) {
         if (g_shared->flags != 0) {

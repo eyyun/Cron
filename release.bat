@@ -52,10 +52,11 @@ xcopy /e /i /q /y "%STAGE%" "%LSTAGE%" >nul || goto fail
 mkdir "%LSTAGE%\bin" || goto fail
 copy /y "%VICEHOOK_LOADER%" "%LSTAGE%\bin\xinput1_4.dll" >nul || goto fail
 copy /y Cron-KaliciKur.cmd "%LSTAGE%\" >nul || goto fail
+copy /y Cron-3DMotorKur.cmd "%LSTAGE%\" >nul || goto fail
 copy /y Cron-Kaldir.cmd "%LSTAGE%\" >nul || goto fail
 
 tar -a -c -f "%~dp0dist\%NAME%.zip" -C "%STAGE%" KURULUM.txt CHANGELOG.md Cron-AktifEt.cmd CronAktifEt.exe mods licenses || goto fail
-tar -a -c -f "%~dp0dist\%LNAME%.zip" -C "%LSTAGE%" KURULUM.txt CHANGELOG.md Cron-AktifEt.cmd Cron-KaliciKur.cmd Cron-Kaldir.cmd CronAktifEt.exe bin mods licenses || goto fail
+tar -a -c -f "%~dp0dist\%LNAME%.zip" -C "%LSTAGE%" KURULUM.txt CHANGELOG.md Cron-AktifEt.cmd Cron-KaliciKur.cmd Cron-3DMotorKur.cmd Cron-Kaldir.cmd CronAktifEt.exe bin mods licenses || goto fail
 
 for %%N in ("%NAME%" "%LNAME%") do (
   powershell -NoProfile -Command "$s=[IO.File]::OpenRead('%~dp0dist\%%~N.zip'); try { $h=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($s)).Replace('-','').ToLower(); '%%~N.zip  sha256:'+$h } finally { $s.Dispose() }" || goto fail
