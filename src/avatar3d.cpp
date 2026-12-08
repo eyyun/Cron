@@ -519,7 +519,9 @@ void applyPedHide(const Ped& ped) {
         // SET_PED_CURRENT_WEAPON_VISIBLE(TRUE) keeps held guns 100% visible!
         if (ENTITY::GET_ENTITY_ALPHA(ped) != 255) ENTITY::RESET_ENTITY_ALPHA(ped);
         if (ENTITY::IS_ENTITY_VISIBLE(ped)) ENTITY::SET_ENTITY_VISIBLE(ped, FALSE);
-        PED::FORCE_PED_AI_AND_ANIMATION_UPDATE(ped, TRUE, TRUE);
+        // p1=TRUE (ignore low-LOD cull so crSkeleton stays live while hidden),
+        // p2=FALSE (never force an extra mid-tick physics/camera step during jumps & vaults!)
+        PED::FORCE_PED_AI_AND_ANIMATION_UPDATE(ped, TRUE, FALSE);
     } else {
         if (g_hidPedMode == int(HideMode::Invisible) && !player::state().invisible)
             ENTITY::SET_ENTITY_VISIBLE(ped, TRUE);
