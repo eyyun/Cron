@@ -514,14 +514,13 @@ void applyPedHide(const Ped& ped) {
     if (g_cfg.charHideMode == int(HideMode::ShowOriginal)) { restorePed(ped); return; }
     if (g_cfg.charHideMode == int(HideMode::Invisible)) {
         // Preferred mode for GTA VI weapons: ped alpha stays 255 (no zero-alpha inheritance
-        // onto attached firearms!), ped body is hidden via SET_ENTITY_VISIBLE(FALSE),
-        // FORCE_PED_AI_AND_ANIMATION_UPDATE keeps crSkeleton live at 60 FPS, and
+        // onto attached firearms!), ped body is hidden via SET_ENTITY_VISIBLE(FALSE), and
         // SET_PED_CURRENT_WEAPON_VISIBLE(TRUE) keeps held guns 100% visible!
+        // Never call FORCE_PED_AI_AND_ANIMATION_UPDATE per-frame on the local player ped:
+        // stepping AI+animation a second time per tick doubles animation speed and throws
+        // the camera on jumps, climbs, and animation transitions.
         if (ENTITY::GET_ENTITY_ALPHA(ped) != 255) ENTITY::RESET_ENTITY_ALPHA(ped);
         if (ENTITY::IS_ENTITY_VISIBLE(ped)) ENTITY::SET_ENTITY_VISIBLE(ped, FALSE);
-        // p1=TRUE (ignore low-LOD cull so crSkeleton stays live while hidden),
-        // p2=FALSE (never force an extra mid-tick physics/camera step during jumps & vaults!)
-        PED::FORCE_PED_AI_AND_ANIMATION_UPDATE(ped, TRUE, FALSE);
     } else {
         if (g_hidPedMode == int(HideMode::Invisible) && !player::state().invisible)
             ENTITY::SET_ENTITY_VISIBLE(ped, TRUE);
