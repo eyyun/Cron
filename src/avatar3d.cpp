@@ -156,7 +156,16 @@ bool g_manualDoorsOpen = false;
 bool g_spawningFiat = false;
 Vehicle g_spawnedFiatVeh{};
 Vehicle g_swappedGanado{};
+Vector3 g_swappedGanadoOrigPos{};
+float g_swappedGanadoOrigHeading = 0.f;
+bool g_hasSwappedGanadoOrig = false;
 bool g_autoSwapTried = false;
+Vector3 g_fiatSpawnPos{};
+float g_fiatSpawnHeading = 0.f;
+float g_fiatSpawnGroundZ = 0.f;
+float g_fiatSpawnBottom = 0.44f;
+double g_fiatWatchUntil = 0.0;
+int g_fiatRescues = 0;
 
 bool isJasonDefaultCar(const Vehicle& v) {
     if (!game::exists(v)) return false;
@@ -241,12 +250,16 @@ bool queryModelDims(uint64_t key, Vector3* outMin, Vector3* outMax) {
     return true;
 }
 
-float queryModelBottom(const Vehicle& v) {
+float queryModelBottomFromKey(uint64_t key) {
     Vector3 mn{}, mx{};
-    if (queryModelDims(game::modelOf(v), &mn, &mx) && mn.z < -0.15f && mn.z > -1.8f) {
+    if (queryModelDims(key, &mn, &mx) && mn.z < -0.15f && mn.z > -1.8f) {
         return std::max(0.22f, std::min(1.40f, -mn.z));
     }
     return 0.44f;
+}
+
+float queryModelBottom(const Vehicle& v) {
+    return queryModelBottomFromKey(game::modelOf(v));
 }
 
 // Measure every compact 2-door candidate in GTA VI 1.0.2.1 against our Fiat 126 Bis
@@ -294,14 +307,38 @@ CompactChoice pickBestFiatChassis() {
     return best;
 }
 
+void stashSwappedGanado(const Vehicle& orig, Vector3 stashPos) {
+    if (!game::exists(orig)) return;
+    ENTITY::SET_ENTITY_INVINCIBLE(orig, TRUE);
+    ENTITY::SET_ENTITY_COLLISION(orig, FALSE, FALSE, FALSE);
+    ENTITY::FREEZE_ENTITY_POSITION(orig, TRUE);
+    ENTITY::SET_ENTITY_VISIBLE(orig, FALSE);
+    ENTITY::SET_ENTITY_ALPHA(orig, 0, FALSE);
+    if (game::nativeOk(0xF8A2AA2669087595ull)) VEHICLE::SET_VEHICLE_DOORS_LOCKED(orig, 2);
+    Vector3 cur = game::coords(orig);
+    if (game::dist(cur, stashPos) > 4.0f) {
+        game::teleport(orig, stashPos);
+        if (game::dist(game::coords(orig), stashPos) > 8.0f) {
+            ENTITY::SET_ENTITY_COORDS_NO_OFFSET(orig, stashPos, TRUE, TRUE, FALSE, -1.0f);
+        }
+    }
+}
+
 void restoreSwappedGanado() {
     if (g_swappedGanado.valid() && game::exists(g_swappedGanado)) {
-        ENTITY::FREEZE_ENTITY_POSITION(g_swappedGanado, FALSE);
-        ENTITY::SET_ENTITY_COLLISION(g_swappedGanado, TRUE, TRUE, FALSE);
+        if (g_hasSwappedGanadoOrig) {
+            game::teleport(g_swappedGanado, g_swappedGanadoOrigPos);
+            ENTITY::SET_ENTITY_HEADING(g_swappedGanado, g_swappedGanadoOrigHeading);
+        }
+        if (game::nativeOk(0xF8A2AA2669087595ull)) VEHICLE::SET_VEHICLE_DOORS_LOCKED(g_swappedGanado, 1);
         ENTITY::RESET_ENTITY_ALPHA(g_swappedGanado);
         ENTITY::SET_ENTITY_VISIBLE(g_swappedGanado, TRUE);
+        ENTITY::SET_ENTITY_COLLISION(g_swappedGanado, TRUE, TRUE, FALSE);
+        ENTITY::SET_ENTITY_INVINCIBLE(g_swappedGanado, FALSE);
+        ENTITY::FREEZE_ENTITY_POSITION(g_swappedGanado, FALSE);
     }
     g_swappedGanado = Vehicle{};
+    g_hasSwappedGanadoOrig = false;
     g_autoSwapTried = false;
 }
 
@@ -472,20 +509,9 @@ void restorePed(const Ped& ped) {
     g_hiddenPed = Ped{};
 }
 
-void applyPedHide(const Ped& ped, bool usingPhone) {
+void applyPedHide(const Ped& ped) {
     if (g_hidPed && g_hiddenPed.valid() && g_hiddenPed != ped) restorePed(g_hiddenPed);
     if (g_cfg.charHideMode == int(HideMode::ShowOriginal)) { restorePed(ped); return; }
-    // When using the smartphone (GTA VI auto-switches to 1st-person phone cam where Jason's head
-    // is natively hidden and only his hand + phone screen show), temporarily restore Jason so
-    // the phone screen and hand render 100% natively while larp-gpu hides Recep in 1st person!
-    if (usingPhone) {
-        if (ENTITY::GET_ENTITY_ALPHA(ped) != 255) ENTITY::RESET_ENTITY_ALPHA(ped);
-        if (!player::state().invisible && !ENTITY::IS_ENTITY_VISIBLE(ped)) ENTITY::SET_ENTITY_VISIBLE(ped, TRUE);
-        keepHeldPropsVisible(ped);
-        g_hidPed = true;
-        g_hiddenPed = ped;
-        return;
-    }
     if (g_cfg.charHideMode == int(HideMode::Invisible)) {
         // Preferred mode for GTA VI weapons: ped alpha stays 255 (no zero-alpha inheritance
         // onto attached firearms!), ped body is hidden via SET_ENTITY_VISIBLE(FALSE),
@@ -587,17 +613,52 @@ void swapGanadoToCompactFiat(const Vehicle& ganado) {
             g_spawningFiat = false;
             return;
         }
-        Vector3 pos = game::coords(orig);
+        // Wait briefly if driveway physics/terrain is still settling right after load
+        for (int i = 0; i < 20 && game::exists(orig); ++i) {
+            Vector3 p = game::coords(orig);
+            float probeZ = 0.f;
+            if (game::groundZ(p, &probeZ) && std::fabs(p.z - probeZ) < 2.5f && ENTITY::GET_ENTITY_SPEED(orig) < 0.5f) {
+                break;
+            }
+            WAIT(50);
+        }
+        if (!game::exists(orig)) {
+            game::releaseModel(ch.key);
+            g_spawningFiat = false;
+            return;
+        }
+
+        Vector3 origPos = game::coords(orig);
         float h = game::heading(orig);
-        // Park & ghost original giant Ganado pickup cleanly (never delete story personal car!)
-        // so its 5.1m truck hitbox never blocks walking/driving around the tiny 3.18m Fiat 126 Bis!
-        ENTITY::SET_ENTITY_COLLISION(orig, FALSE, FALSE, FALSE);
-        ENTITY::FREEZE_ENTITY_POSITION(orig, TRUE);
-        ENTITY::SET_ENTITY_VISIBLE(orig, FALSE);
+        float origBottom = queryModelBottom(orig);
+        float futoBottom = queryModelBottomFromKey(ch.key);
+
+        float baseZ = origPos.z - origBottom;
+        float gz = 0.f;
+        if (game::groundZ(origPos, &gz) && gz <= origPos.z + 0.5f && gz > origPos.z - origBottom - 2.5f) {
+            baseZ = gz;
+        }
+        Vector3 spawnPos = game::vec(origPos.x, origPos.y, baseZ + futoBottom + 0.30f);
+        Vector3 stashPos = game::vec(origPos.x, origPos.y, origPos.z + 45.0f);
+
+        // Cleanly ghost, lock, freeze, and stash Jason's giant Ganado +45m straight up (above water,
+        // zero driveway overlap, zero F-enter hijack!) BEFORE creating the compact Fiat chassis,
+        // then WAIT so RAGE9 physics broadphase completely clears the driveway slot!
         g_swappedGanado = orig;
+        g_swappedGanadoOrigPos = origPos;
+        g_swappedGanadoOrigHeading = h;
+        g_hasSwappedGanadoOrig = true;
+        stashSwappedGanado(orig, stashPos);
+        WAIT(120);
+        // Re-assert stash once more after waiting in case driveway script touched it on load
+        stashSwappedGanado(orig, stashPos);
+        WAIT(40);
+
+        Vector3 origAfter = game::exists(orig) ? game::coords(orig) : stashPos;
+        float clearedDist = game::dist(origAfter, origPos);
 
         Vehicle v{};
-        bool ok = game::createVehicle(ch.key, pos, h, &v);
+        bool ok = game::createVehicle(ch.key, spawnPos, h, &v);
         game::releaseModel(ch.key);
         if (!ok || !game::exists(v)) {
             restoreSwappedGanado();
@@ -605,12 +666,23 @@ void swapGanadoToCompactFiat(const Vehicle& ganado) {
             return;
         }
         ENTITY::SET_ENTITY_AS_MISSION_ENTITY(v, TRUE, TRUE);
-        VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY(v, FALSE, 0, FALSE);
+        ENTITY::SET_ENTITY_VELOCITY(v, game::vec(0.f, 0.f, 0.f));
+        if (game::exists(orig) && game::nativeOk(0x7DDC3C721FC840F9ull)) {
+            ENTITY::SET_ENTITY_NO_COLLISION_ENTITY(v, orig, FALSE);
+            ENTITY::SET_ENTITY_NO_COLLISION_ENTITY(orig, v, FALSE);
+        }
         g_spawnedFiatVeh = v;
+        g_fiatSpawnPos = spawnPos;
+        g_fiatSpawnHeading = h;
+        g_fiatSpawnGroundZ = baseZ;
+        g_fiatSpawnBottom = futoBottom;
+        g_fiatWatchUntil = util::now() + 4.0;
+        g_fiatRescues = 0;
+
         bindVehicle(v);
         applyVehHide(v);
-        util::log("avatar3d: Ganado auto-swapped to compact 1:1 Fiat hitbox '%s' (%.2fx%.2fx%.2fm)",
-                  ch.name, ch.w, ch.l, ch.h);
+        util::log("avatar3d: Ganado auto-swapped to compact 1:1 Fiat hitbox '%s' (%.2fx%.2fx%.2fm) at (%.1f,%.1f,%.2f) ground=%.2f origCleared=%.1fm",
+                  ch.name, ch.w, ch.l, ch.h, spawnPos.x, spawnPos.y, spawnPos.z, baseZ, clearedDist);
         util::notify("Fiat 126 Bis hazır! (1:1 hitbox: %s %.1fx%.1fm)", ch.name, ch.w, ch.l);
         g_spawningFiat = false;
     })) {
@@ -649,9 +721,14 @@ void spawnCompactFiat() {
             g_spawningFiat = false;
             return;
         }
-        Vector3 pos = game::offset(me, 0.f, 4.2f, 0.4f);
+        Vector3 pos = game::offset(me, 0.f, 4.8f, 0.4f);
+        float futoBottom = queryModelBottomFromKey(ch.key);
+        float baseZ = game::coords(me).z - 1.0f;
         float gz = pos.z;
-        if (game::groundZ(pos, &gz)) pos.z = gz + 0.5f;
+        if (game::groundZ(pos, &gz) && gz <= pos.z + 2.0f && gz > baseZ - 3.0f) {
+            baseZ = gz;
+        }
+        pos.z = baseZ + futoBottom + 0.30f;
         float h = game::heading(me);
         Vehicle v{};
         bool ok = game::createVehicle(ch.key, pos, h, &v);
@@ -662,8 +739,15 @@ void spawnCompactFiat() {
             return;
         }
         ENTITY::SET_ENTITY_AS_MISSION_ENTITY(v, TRUE, TRUE);
-        VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY(v, FALSE, 0, FALSE);
+        ENTITY::SET_ENTITY_VELOCITY(v, game::vec(0.f, 0.f, 0.f));
         g_spawnedFiatVeh = v;
+        g_fiatSpawnPos = pos;
+        g_fiatSpawnHeading = h;
+        g_fiatSpawnGroundZ = baseZ;
+        g_fiatSpawnBottom = futoBottom;
+        g_fiatWatchUntil = util::now() + 4.0;
+        g_fiatRescues = 0;
+
         bindVehicle(v);
         applyVehHide(v);
         util::notify("Fiat 126 Bis hazır! (1:1 hitbox: %s %.1fx%.1fm)", ch.name, ch.w, ch.l);
@@ -834,6 +918,44 @@ void tick(double now, float dt) {
                 }
             }
         }
+        // Keep swapped original Ganado strictly stashed +45m above, invisible, frozen, and non-colliding
+        // so GTA VI's driveway/personal-vehicle script NEVER pops it back onto the Fiat!
+        if (g_swappedGanado.valid() && game::exists(g_swappedGanado)) {
+            if (game::exists(curVeh) && curVeh == g_swappedGanado) {
+                restoreSwappedGanado();
+                bindVehicle(curVeh);
+            } else if (g_hasSwappedGanadoOrig) {
+                if (ENTITY::IS_ENTITY_VISIBLE(g_swappedGanado)) ENTITY::SET_ENTITY_VISIBLE(g_swappedGanado, FALSE);
+                if (ENTITY::GET_ENTITY_ALPHA(g_swappedGanado) != 0) ENTITY::SET_ENTITY_ALPHA(g_swappedGanado, 0, FALSE);
+                if ((g_tickCount % 10) == 0) {
+                    Vector3 stashPos = game::vec(g_swappedGanadoOrigPos.x, g_swappedGanadoOrigPos.y, g_swappedGanadoOrigPos.z + 45.0f);
+                    stashSwappedGanado(g_swappedGanado, stashPos);
+                    if (g_spawnedFiatVeh.valid() && game::exists(g_spawnedFiatVeh) && game::nativeOk(0x7DDC3C721FC840F9ull)) {
+                        ENTITY::SET_ENTITY_NO_COLLISION_ENTITY(g_spawnedFiatVeh, g_swappedGanado, FALSE);
+                        ENTITY::SET_ENTITY_NO_COLLISION_ENTITY(g_swappedGanado, g_spawnedFiatVeh, FALSE);
+                    }
+                }
+            }
+        }
+        // Anti-sink watch (4.0s after spawn): if driveway collision streamed late and Fiat started dropping,
+        // cleanly re-place it onto the fresh groundZ with zero velocity!
+        if (now < g_fiatWatchUntil && g_spawnedFiatVeh.valid() && game::exists(g_spawnedFiatVeh)
+            && (!game::exists(curVeh) || curVeh != g_spawnedFiatVeh)) {
+            Vector3 at = game::coords(g_spawnedFiatVeh);
+            if (at.z < g_fiatSpawnGroundZ - 0.15f && g_fiatRescues < 6) {
+                float gz = g_fiatSpawnGroundZ;
+                if (game::groundZ(g_fiatSpawnPos, &gz) && std::fabs(gz - g_fiatSpawnGroundZ) < 4.0f) {
+                    g_fiatSpawnGroundZ = gz;
+                }
+                Vector3 fix = game::vec(g_fiatSpawnPos.x, g_fiatSpawnPos.y, g_fiatSpawnGroundZ + g_fiatSpawnBottom + 0.35f);
+                game::teleport(g_spawnedFiatVeh, fix);
+                ENTITY::SET_ENTITY_HEADING(g_spawnedFiatVeh, g_fiatSpawnHeading);
+                ENTITY::SET_ENTITY_VELOCITY(g_spawnedFiatVeh, game::vec(0.f, 0.f, 0.f));
+                ++g_fiatRescues;
+                util::log("avatar3d: rescued Fiat from sinking (z=%.2f < ground=%.2f -> placed at z=%.2f, try #%d)",
+                          at.z, g_fiatSpawnGroundZ, fix.z, g_fiatRescues);
+            }
+        }
     } else if (g_boundVeh.valid()) {
         unbindVehicle();
     }
@@ -849,7 +971,7 @@ void tick(double now, float dt) {
     const bool usingPhone = wantChar && game::exists(ped)
                             && game::nativeOk(0x7D0DA88AD501AD08ull)
                             && (PED::IS_PED_RUNNING_MOBILE_PHONE_TASK(ped, FALSE) != FALSE);
-    if (wantChar) applyPedHide(ped, usingPhone);
+    if (wantChar) applyPedHide(ped);
     else restorePed(ped);
 
     if (wantVeh) applyVehHide(activeVeh);
