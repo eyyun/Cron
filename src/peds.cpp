@@ -36,6 +36,7 @@ std::string charName(const Character& c) { return c.name ? std::string(c.name) :
 bool shown(const models::Model& m) { return m.state >= 0 || g_showRejected; }
 
 void become(uint64_t key, const std::string& label) {
+    preview::clearNow();
     jobs::post(("Changing model to " + label).c_str(), [key, label] {
         if (!game::modelIsPed(key)) return util::notify("%s is not a ped model in this game build", label.c_str());
         if (game::setPlayerModel(key)) util::notify("You are now %s", label.c_str());
@@ -49,6 +50,7 @@ void pruneSpawned() {
 
 // A ped of this model, on the ground in front of you, kept as a mission entity so it doesn't stream out.
 void spawnBeside(uint64_t key, const std::string& label) {
+    preview::clearNow();
     const bool dropPrev = g_despawnPrev;
     jobs::post(("Spawning " + label).c_str(), [key, label, dropPrev] {
         const bool loaded = game::loadModel(key, 6000);
@@ -120,11 +122,12 @@ void addModelItems(ui::Menu& menu, const std::vector<int>& idx, const std::strin
         seen.push_back(m.key);
         uint64_t key = m.key;
         std::string pretty = models::prettyName(m.name);
-        const char* st = m.state > 0 ? "accepted by the game" : m.state < 0 ? "REJECTED by this game build" : "not checked yet";
+        const char* st = m.state > 0 ? "oyun tarafından kabul edildi" : m.state < 0 ? "bu sürümde REDDEDİLDİ" : "henüz kontrol edilmedi";
         const bool spawn = g_spawnHere;
-        menu.action(pretty, util::fmt("%s this ped. Model \"%s\", key 0x%016llX, %s.", spawn ? "Spawn" : "Become", m.name.c_str(), (unsigned long long)key, st),
+        menu.action(pretty, util::fmt("Bu karakteri %s. Model \"%s\" • %s.", spawn ? "oluştur" : "seç (dönüş)", m.name.c_str(), st),
                     [key, pretty, spawn] { if (spawn) spawnBeside(key, pretty); else become(key, pretty); });
         if (m.state < 0) menu.na();
+        else menu.preview(key, 2, m.category, m.name);
     }
 }
 
@@ -207,6 +210,7 @@ int buildMenu() {
         .info("Mevcut Model", "Şu an oynadığın model.", [] { return nameOf(game::modelOf(game::me())); });
 
     auto fillCategories = [](ui::Menu& m, bool spawn) {
+        preview::addPedRows(m);
         m.link("Tüm Pedlerde Ara", g_searchMenu, spawn ? "İsme göre ped bul ve oluştur." : "İsme göre ped modeli bul.", [spawn] {
              g_spawnHere = spawn;
          });

@@ -2,6 +2,7 @@
 // asla beklemez; worker fiber (jobs.cpp) oyunu beklemesi gereken ağır işleri çalıştırır.
 // ACDevkit/Kerosene v0.9.1-alpha tabanlıdır (MIT).
 #include "kerosene.h"
+#include "avatar3d.h"
 
 HMODULE g_module = nullptr;
 bool g_unloaded = false;
@@ -10,6 +11,7 @@ namespace {
 void buildMenus() {
     const int home = ui::create("Ana Menü", "main_menu");  // id 0: menünün açıldığı sayfa
     const int playerM = player::buildMenu();
+    const int avatarM = avatar3d::buildMenu();
     const int spawner = vehicles::buildSpawner();
     const int vopts = vehicles::buildOptions();
     const int weaponsM = weapons::buildMenu();
@@ -28,10 +30,12 @@ void buildMenus() {
     const int settingsM = settingsm::buildMenu();
 
     ui::get(creator).link("Kayıtlı Konumlar", marks, "Adlandırılmış X, Y, Z yer imlerin.");
+    ui::get(pedM).link("Özel 3D Karakter & Araç", avatarM, "Recep İvedik 4, Fiat 126 Bis, Minecraft Steve, Roblox Noob veya kendi .glb 3D modelinle oyna.").exp();
     ui::get(pedM).link("Gardırop (Jason & Lucia)", wardrobeM, "Oyundaki tüm kıyafet, saç, dövme ve aksesuarlar.");
     ui::get(pedM).link("Animasyonlar", animsM, "Oyundaki tüm senaryo animasyonları (kendinde veya yakındaki NPC'lerde).");
     ui::get(home)
         .link("Oyuncu", playerM, "Ölümsüzlük, görünmezlik, noclip, birinci şahıs, aranma seviyesi, nakit ve can.")
+        .link("Özel 3D Karakter & Araç", avatarM, "Recep İvedik 4, Fiat 126 Bis, Minecraft Steve, Roblox Noob veya özel .glb karakter/araç!").exp()
         .link("Silahlar", weaponsM, "Tüm silahlar, hazır setler, sınırsız mermi, patlayıcı mermi ve silah modları.")
         .link("Araç Oluşturucu", spawner, "Kategorilere göre tüm araçlar, içine ışınlanarak spawn, önceki aracı silme.")
         .link("Araç Ayarları", vopts, "Hız göstergesi, tamir, motor gücü, hasarsızlık, boya ve modifiyeler.")
@@ -62,6 +66,8 @@ void uiMain() {
     settingsm::load();
     speedometer::load();
     visuals::load();
+    preview::load();
+    avatar3d::load();
     models::load();
     bookmarks::load();
     locations::load();
@@ -91,6 +97,8 @@ void uiMain() {
             if (!recovered && game::me().valid()) {
                 freecam::recoverAfterReload();
                 noclip::recoverAfterReload();
+                preview::recoverAfterReload();
+                avatar3d::recoverAfterReload();
                 recovered = true;
             }
             ui::tick(now, dt);
@@ -104,6 +112,7 @@ void uiMain() {
             player::tick(now);
             weapons::tick(now);
             vehicles::tick(now);
+            preview::tick(now, dt);
             speedometer::tick(now);
             visuals::tick(now);
             peds::tick();
@@ -114,6 +123,7 @@ void uiMain() {
             noclip::tick(now, dt);
             freecam::tick(now, dt);
             firstperson::tick(now);
+            avatar3d::tick(now, dt);
             selftest::tick(now);
             lab::tick(now);
             npc::drawHud();
@@ -121,6 +131,7 @@ void uiMain() {
             noclip::drawHud();
             visuals::draw();
             speedometer::draw();
+            preview::draw();
         }
         WAIT(0);
     }
@@ -137,6 +148,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         keyboardHandlerRegister(ui::onKeyboard);
         break;
     case DLL_PROCESS_DETACH:
+        avatar3d::shutdown();
         firstperson::shutdown();
         keyboardHandlerUnregister(ui::onKeyboard);
         scriptUnregister(module);

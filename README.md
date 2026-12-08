@@ -23,6 +23,10 @@
   - `Kış Özel` — Kar efektli özel tema
   - Ek olarak `mods\Cron\themes\` klasöründe canlı yenilenen `.ini` özel tema desteği!
 - **Oyun Açıkken Tek Tıkla Canlı Aktif Etme (`Cron-AktifEt.cmd`):** Oyunu kapatıp açmaya gerek yok! Oyun çalışırken `Cron-AktifEt.cmd` dosyasına çift tıklaman yeterli — çalışan oyunu otomatik bulur ve menüyü 1 saniyede canlı olarak aktif eder.
+- **Özel 3D Karakter & Araç Modu — Recep İvedik & Fiat 126 Bis `34 KYA 45` (Yeni v1.2.0!):**
+  - Hazır gelen **Recep İvedik** (`mods\Cron\models\recep_ivedik.glb`) ve kırmızı **`34 KYA 45` Fiat 126 Bis** (`mods\Cron\vehicles\fiat_126_bis.glb`) modelleriyle oyunu doğrudan motor içi D3D12 3D render hattında (`Local\LarpAvatar3D_v1` destekli `larp` ile) oyna!
+  - Canlı 17 kemik `crSkeleton` animasyon takibi, 1:1 kompakt araç hitbox'ı (`futo` otomatik şasi eşleme), açılan kapılar/tekerlekler/farlar, eldeki silah & telefon görünürlüğü ve kendi `.glb` karakter/araç modellerini ekleme desteği (`mods\Cron\models\` ve `mods\Cron\vehicles\`).
+- **3D Canlı Araç & Karakter Vitrini (Showroom Hover Preview):** Araçlar veya Karakterler listesinde bir modelin üzerine geldiğinde sağ tarafta şeffaf Cron vitrin kartı açılır ve oyunun resmi showroom görseli canlı önizlenir (koltuk sayısı ve boyut bilgisiyle).
 - **Kapsamlı Trainer Özellikleri:**
   - **Oyuncu:** Ölümsüzlük (God Mode), görünmezlik, dondurma, Noclip (uçma modu), Birinci Şahıs (FPS), aranma seviyesi, Cüzdan/BuckMe para ekleme, koşu hızı, sınırsız dayanıklılık, No Ragdoll, diğer ana karakteri (Jason/Lucia) yanına çağırma.
   - **Silahlar:** Kategorilere göre tüm silahlar, silah setleri (loadout) oluşturma/kaydetme, sınırsız mermi, şarjör değiştirmeme, patlayıcı/yakıcı mermi, ışınlanma/silme/itme silahı, tek mermide öldürme.
@@ -36,7 +40,7 @@
 
 ## Kurulum (2 Kolay Yöntem)
 
-[Releases](https://github.com/eyyun/Cron/releases) sayfasından **`Cron-v1.0.0-larp.zip`** dosyasını indir ve bir klasöre çıkar.
+[Releases](https://github.com/eyyun/Cron/releases) sayfasından en güncel **`Cron-v1.2.0-larp.zip`** dosyasını indir ve bir klasöre çıkar.
 
 ### Yöntem 1 — Oyun Zaten Açıkken Tek Tıkla Aktif Etme (Önerilen)
 
@@ -45,7 +49,7 @@ Oyunu yeniden başlatmana veya oyun klasörüne dosya atmana gerek kalmaz:
 1. İndirdiğin zip'i istediğin bir klasöre çıkar (örneğin `Masaüstü\Cron`).
 2. Oyunun zaten açıksa direkt, kapalıysa oyunu açtıktan sonra **`Cron-AktifEt.cmd`** dosyasına çift tıkla.
 3. Araç çalışan `larp.exe` / `VIctory` / `darner` / `foxhound` sürecini otomatik algılar ve `ViceHook.dll` + `Cron.asi`'yi canlı olarak yükler.
-4. Oyun penceresine dön — sağ üstte **`Cron v1.0.0 hazır`** bildirimi görünür. **`F5`** tuşuna basarak menüyü aç!
+4. Oyun penceresine dön — sağ üstte **`Cron v1.2.0 hazır`** bildirimi görünür. **`F5`** tuşuna basarak menüyü aç!
 
 > **İpucu:** `Cron-AktifEt.cmd`'yi iki kez çalıştırsan bile sorun olmaz; Cron zaten yüklüyse bunu algılar ve çift yükleme yapmaz. Oyun Yönetici olarak çalışıyorsa `Cron-AktifEt.cmd`'ye sağ tıklayıp **Yönetici olarak çalıştır** demen yeterlidir.
 
@@ -64,7 +68,7 @@ larp\
 └── mods\
     ├── ViceHook.dll      (script hook & Direct2D overlay)
     ├── Cron.asi          (Cron Türkçe mod menüsü)
-    └── Cron\             (banner, temalar, konumlar, veri dosyaları)
+    └── Cron\             (banner, temalar, konumlar, models\recep_ivedik.glb, vehicles\fiat_126_bis.glb)
 ```
 
 ### Kaldırma

@@ -1,5 +1,5 @@
 ================================================================
-  CRON v1.0.0 — GTA VI Türkçe Mod Menü / Trainer
+  CRON v1.2.0 — GTA VI Türkçe Mod Menü / Trainer + 3D Recep İvedik & Fiat 126 Bis
   (larp, GIMZZY build, larp-amd, VIctory, foxhound & darner)
 ================================================================
 
@@ -19,7 +19,7 @@ Oyununu kapatmana gerek yok!
    - ViceHook + Cron'u oyuna canlı olarak bağlar (oyunu yeniden başlatmaz).
    - Oyun henüz açık değilse açılana kadar bekler, açılınca otomatik bağlanır.
 4. Oyun penceresine dön:
-   - Sağ üstte "Cron v1.0.0 hazır" bildirimi görünür.
+   - Sağ üstte "Cron v1.2.0 hazır" bildirimi görünür.
    - Menüyü açmak için F5 tuşuna bas! (Gamepad: RB + Sol Ok)
 
 Not: Eğer oyunu Yönetici olarak açtıysan, Cron-AktifEt.cmd'ye sağ tıklayıp
@@ -38,7 +38,11 @@ kopyala (larp'ın hiçbir kendi dosyasının üzerine yazmaz):
   larp\bin\xinput1_4.dll
   larp\mods\ViceHook.dll
   larp\mods\Cron.asi
-  larp\mods\Cron\
+  larp\mods\Cron\           (models\recep_ivedik.glb, vehicles\fiat_126_bis.glb, avatar3d.ini, temalar, konumlar)
+
+Not: Özel 3D Karakter (Recep İvedik) ve Özel 3D Araç (Fiat 126 Bis 34 KYA 45)
+çizimi için Local\LarpAvatar3D_v1 motor içi D3D12 köprüsü destekli larp.exe
+gerekir; diğer tüm trainer, Türkçe menü ve vitrin özellikleri tüm sürümlerde çalışır.
 
 
 ----------------------------------------------------------------

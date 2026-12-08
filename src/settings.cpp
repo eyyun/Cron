@@ -143,6 +143,7 @@ int buildMenu() {
             world::reset();
             visuals::reset();
             npc::reset();
+            preview::clearNow();
             util::notify("Tüm Cron efektleri kapatıldı");
         })
         .action("Arayüzü Sıfırla", "Varsayılan konum, boyut ve Cron Kırmızı temasına döner.", [] {
@@ -162,6 +163,7 @@ int buildMenu() {
             world::reset();
             visuals::reset();
             npc::reset();
+            preview::clearNow();
             ui::close();
             g_unloaded = true;
             util::notify("Cron devre dışı bırakıldı");

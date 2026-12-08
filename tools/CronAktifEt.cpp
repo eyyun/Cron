@@ -172,7 +172,7 @@ int wmain(int argc, wchar_t** argv) {
 
     printf("\n");
     printf("  ================================================\n");
-    printf("   CRON v1.0.0 - Canli Mod Menu Aktif Edici (TR)\n");
+    printf("   CRON v1.2.0 - Canli Mod Menu Aktif Edici (TR)\n");
     printf("  ================================================\n\n");
 
     if (dllPath.empty() || !fileExists(dllPath)) {
@@ -238,6 +238,6 @@ int wmain(int argc, wchar_t** argv) {
     printf("   Canli Yenileme    : Insert\n");
     printf("  ------------------------------------------------\n");
     printf("   Not: Oyun yeni aciliyorsa menunun gelmesi 5-15 sn\n");
-    printf("   surebilir; sag ustte 'Cron v1.0.0 hazir' yazar.\n\n");
+    printf("   surebilir; sag ustte 'Cron v1.2.0 hazir' yazar.\n\n");
     return 0;
 }

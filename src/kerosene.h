@@ -154,6 +154,29 @@ int buildOptions();
 void tick(double now);
 std::string placementProbe(const std::string& model);  // lab vplace: model dimensions, the nearest road node, the spot a spawn would take
 }  // namespace vehicles
+namespace ttpf {
+enum class Status : uint8_t { Ok, NoPool, NotFound, Bcpack, Unsupported, Error };
+struct Result {
+    Status status = Status::NoPool;
+    int tex = -1;
+    int width = 0, height = 0;
+    uint8_t dxgi = 0;
+};
+bool available();
+size_t indexedCount();
+Result vehicleShowroom(const std::string& modelName);
+}  // namespace ttpf
+namespace preview {
+void load();
+void save();
+void recoverAfterReload();
+void tick(double now, float dt);
+void draw();
+void clearNow();
+bool isPreview(const Entity& e);
+void addVehicleRows(ui::Menu& m);
+void addPedRows(ui::Menu& m);
+}  // namespace preview
 namespace peds {
 int buildMenu();
 void tick();

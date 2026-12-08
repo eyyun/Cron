@@ -1,3 +1,31 @@
+# Cron (Kerosene tabanlı) Değişiklik Günlüğü
+
+## Cron 1.2.0 (2026-12-08)
+
+Yeni
+- **Özel 3D Karakter & Araç Modu — Recep İvedik & Kırmızı Fiat 126 Bis (`34 KYA 45`):**
+  - **Recep İvedik (`mods\Cron\models\recep_ivedik.glb`):** Yüksek detaylı yüz/çene eklemi (rijit kafa ağırlıklandırması, sıfır non-manifold kenar), temiz kol/gövde/kalça ağırlıkları ve 17 kemik canlı `crSkeleton` iskelet takibi.
+  - **Fiat 126 Bis (`mods\Cron\vehicles\fiat_126_bis.glb`):** Parlak kırmızı gövde, `TR | 34 KYA 45` ön/arka plakalar, A-sütunundan açılan kapılar ve yan aynalar, direksiyona ve hıza bağlı dönen tekerlekler, 3D iç mekan, far/fren/geri vites ışıkları.
+  - **1:1 Kompakt Araç Hitbox Değişimi:** Jason'ın varsayılan `'70 Ganado` kamyoneti park halindeyken otomatik olarak kompakt 2 kapılı şasiyle (`futo`) değiştirilir (orijinal hikaye aracı silinmeden güvenle korunur; mod kapatılınca geri yüklenir).
+  - **Silah, Telefon & Nesne Görünürlüğü:** Varsayılan `Gizle + Silah` (`char_hide_v2=1`) modu ateşli silahları ve bağlı nesneleri görünür tutar (`SET_PED_CURRENT_WEAPON_VISIBLE` + `FORCE_PED_AI_AND_ANIMATION_UPDATE`); akıllı telefon çıkarıldığında birinci şahıs kamera çakışması otomatik engellenir.
+  - **Motor İçi D3D12 Köprüsü (`Local\LarpAvatar3D_v1`):** Canlı 17 kemik iskelet, eylem bitmaskesi (silah/nişan, telefon, yakın dövüş, araca biniş/iniş) ve araç telemetrisi sıfır gecikmeyle `larp-gpu` D3D12 hattına aktarılır.
+  - **Kendi `.glb` Modellerini Ekle:** İstediğin karakteri `mods\Cron\models\`, aracı `mods\Cron\vehicles\` klasörüne bırakıp menüdeki **Özel 3D Avatar & Araç** altından anında seçebilirsin.
+
+## Cron 1.1.0 (2026-12-07)
+
+Yeni
+- **3D Canlı Araç & Karakter Vitrini (Showroom Hover Preview):** Araç Oluşturucu veya Karakterler listesinde bir modelin üzerine gelindiğinde (220 ms bekleme sonrası) menünün karşı tarafında şeffaf Cron vitrini açılır; oyunun gerçek 3D modeli çarpışmasız, yerçekimsiz, farları açık şekilde 360° dönerek canlı önizlenir (`GET_MODEL_DIMENSIONS` ile otomatik boyutlandırma, koltuk sayısı & ölçü bilgisi).
+- **Önizleme Ayarları:** Araç Oluşturucu'da `3D Araç Önizleme`, `Önizleme: Saydam Hologram`, `Önizleme Dönüş Hızı`; Karakterler menüsünde `3D Karakter Önizleme` (otomatik `settings.ini` kayıtlı).
+- **Güvenli temizlik:** Enter ile spawn ederken, menüyü kapatırken veya `Insert` canlı yenileme sonrasında (`state.ini`) önizleme nesnesi anında temizlenir.
+
+## Cron 1.0.0 (2026-12-07)
+
+Yeni
+- **%100 Türkçe yerelleştirme & yeni arayüz (reskin):** Tüm 17 ana menü, bildirimler, HUD'lar, `Cron Kırmızı` varsayılan obsidyen cam teması + 6 dahili tema + özel `banner.png`.
+- **Oyun açıkken tek tıkla canlı aktif edici:** `Cron-AktifEt.cmd` + açık kaynak `CronAktifEt.exe` enjektörü, `Cron-KaliciKur.cmd` ve `Cron-Kaldir.cmd`.
+
+---
+
 # Kerosene changelog
 
 Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old names.

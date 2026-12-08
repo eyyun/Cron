@@ -36,9 +36,8 @@ int g_rgb[6] = {255, 62, 165, 46, 230, 255};  // primary R G B, secondary R G B 
 bool shown(const models::Model& m) { return m.state >= 0 || g_showRejected; }
 
 std::string modelDesc(const models::Model& m) {
-    const char* st = m.state > 0 ? "accepted by the game" : m.state < 0 ? "REJECTED by this game build" : "not checked yet";
-    return util::fmt("%s  |  model \"%s\", key 0x%016llX, %s.", m.category.c_str(), m.name.c_str(),
-                     (unsigned long long)m.key, st);
+    const char* st = m.state > 0 ? "oyun tarafından kabul edildi" : m.state < 0 ? "bu sürümde REDDEDİLDİ" : "henüz kontrol edilmedi";
+    return util::fmt("%s  •  model \"%s\"  •  %s.", m.category.c_str(), m.name.c_str(), st);
 }
 
 // ---- where a new vehicle goes ----------------------------------------------------------------------------------
@@ -134,7 +133,7 @@ std::vector<Box> obstacles() {
     for (size_t i = 0; i < vs.size(); ++i) {
         bool dup = false;
         for (size_t j = 0; j < i && !dup; ++j) dup = vs[j] == vs[i];
-        if (dup || !game::exists(vs[i])) continue;
+        if (dup || !game::exists(vs[i]) || preview::isPreview(vs[i])) continue;
         out.push_back(boxOf(vs[i]));
     }
     Ped me = game::me();
@@ -384,6 +383,7 @@ void spawnNow(uint64_t key, const std::string& label) {
 
 // label: what to show (the typed text for typed spawns, the pretty name for list entries).
 void spawn(uint64_t key, const std::string& label) {
+    preview::clearNow();
     if (g_despawnPrev) g_requests.clear();  // one at a time: the newest request replaces one still waiting
     if (g_requests.size() >= 8) return util::notify("Still spawning: wait for the vehicles already on their way");
     g_requests.push_back({key, label});
@@ -445,6 +445,7 @@ void addModelItems(ui::Menu& menu, const std::vector<int>& idx, const std::strin
         std::string pretty = models::prettyName(m.name);
         menu.action(pretty, modelDesc(m), [key, pretty] { spawn(key, pretty); });
         if (m.state < 0) menu.na();
+        else menu.preview(key, 1, m.category, m.name);
     }
 }
 
@@ -524,8 +525,9 @@ int buildSpawner() {
 
     ui::get(id).rebuild = [](ui::Menu& m) {
         m.toggle("İçinde Doğ (Sürücü Koltuğu)", &g_spawnInside, "Araç oluştuğu anda seni sürücü koltuğuna oturtur. Kapalıysa önündeki boş alana koyar.")
-            .toggle("Önceki Aracı Sil", &g_despawnPrev, "Aynı anda 1 araç: yeni araç çağırınca öncekinin patlamadan temizlenmesini sağlar.")
-            .list("Yerleştirme", &g_place, {"Yanında", "Yol Üstünde"},
+            .toggle("Önceki Aracı Sil", &g_despawnPrev, "Aynı anda 1 araç: yeni araç çağırınca öncekinin patlamadan temizlenmesini sağlar.");
+        preview::addVehicleRows(m);
+        m.list("Yerleştirme", &g_place, {"Yanında", "Yol Üstünde"},
                   "Yanında: önündeki/yanındaki güvenli boş alana koyar. Yol Üstünde (DENEY): en yakın yol şeridine hizalar.")
             .integer("Araç Limiti", &g_limit, 2, 50, 1, "%d", "Önceki Aracı Sil kapalıyken tutulan maksimum araç sayısı.")
             .action("Son Oluşturulanı Sil", "Son oluşturduğun aracı siler.", [] {

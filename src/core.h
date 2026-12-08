@@ -147,6 +147,10 @@ struct Item {
     int target = -1;
     Badge badge = Badge::None;
     std::function<std::string()> value;  // optional right-hand text (Action/Info/Link)
+    uint64_t previewKey = 0;             // 64-bit model key for hover preview (0 = none)
+    uint8_t previewKind = 0;             // 0 = none, 1 = vehicle, 2 = ped
+    std::string previewCat;              // category label for the showroom card
+    std::string previewModel;            // internal model name (e.g. "cheetah2") for ttdb_ui lookup
     bool adjustable() const { return type == Type::Toggle || type == Type::Int || type == Type::Float || type == Type::List; }
 };
 
@@ -171,6 +175,7 @@ struct Menu {
     Menu& exp();                       // marks the last item experimental (EXP badge)
     Menu& na();                        // marks the last item unavailable (N/A badge, does nothing)
     Menu& val(std::function<std::string()> v);  // right-hand text for the last item
+    Menu& preview(uint64_t key, uint8_t kind, std::string cat = {}, std::string model = {});  // showroom hover preview tag
 };
 
 int create(const char* title, const char* image = nullptr);
@@ -182,6 +187,7 @@ void close();
 bool isOpen();
 void refresh();  // re-run the current menu's rebuild()
 int currentMenu();
+const Item* selectedItem();  // currently highlighted item when open (nullptr if closed/empty/typing)
 void textInput(const std::string& prompt, const std::string& initial, std::function<void(const std::string&)> done);
 bool textInputActive();
 
@@ -208,7 +214,7 @@ uint32_t accent();
 uint32_t accent2();
 
 struct Settings {
-    float x = 0.028f, y = 0.065f, width = 0.265f;
+    float x = 0.020f, y = 0.048f, width = 0.228f;
     int accent = 0;             // Cron Kırmızı (varsayılan)
     bool showLogo = true;
     bool snow = true;           // Kış Özel (ve snow=1 temalar): üst şeritte kar animasyonu

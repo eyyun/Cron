@@ -51,11 +51,11 @@ const Accent kAccents[] = {
     X(Exp, 0xFFB547FF, "badge_exp") X(NA, 0x7A8099FF, "badge_na") X(Border, 0xFF2E5448, "border_color") \
     X(Sel, 0x00000000, "selection_color") X(Glow, 0xFF2E5422, "glow_color")
 #define KEROSENE_THEME_SIZES(X) \
-    X(BannerH, 0.092f, "banner_height") X(TitleH, 0.037f, "title_height") X(CrumbH, 0.024f, "breadcrumb_height") \
-    X(RowH, 0.0340f, "row_height") X(PadX, 0.012f, "padding") X(FooterRowH, 0.021f, "footer_row_height") \
-    X(TextTitle, 0.0215f, "text_title") X(TextRow, 0.0178f, "text_row") X(TextDesc, 0.0148f, "text_description") \
-    X(TextSmall, 0.0132f, "text_small") X(TextFooter, 0.0122f, "text_footer") X(BorderPx, 1.0f, "border_width") \
-    X(GlowPx, 5.0f, "glow_size")
+    X(BannerH, 0.070f, "banner_height") X(TitleH, 0.030f, "title_height") X(CrumbH, 0.020f, "breadcrumb_height") \
+    X(RowH, 0.0275f, "row_height") X(PadX, 0.010f, "padding") X(FooterRowH, 0.0185f, "footer_row_height") \
+    X(TextTitle, 0.0180f, "text_title") X(TextRow, 0.0148f, "text_row") X(TextDesc, 0.0126f, "text_description") \
+    X(TextSmall, 0.0114f, "text_small") X(TextFooter, 0.0106f, "text_footer") X(BorderPx, 1.0f, "border_width") \
+    X(GlowPx, 4.0f, "glow_size")
 namespace th {
 #define X(v, d, k) uint32_t v = d;
 KEROSENE_THEME_COLORS(X)
@@ -63,7 +63,7 @@ KEROSENE_THEME_COLORS(X)
 #define X(v, d, k) float v = d;
 KEROSENE_THEME_SIZES(X)
 #undef X
-int MaxVisible = 11;
+int MaxVisible = 12;
 constexpr float SliderBoxW = 0.076f, ListBoxW = 0.104f;
 constexpr float TitleAspect = 1024.0f / 128.0f;   // Kerosene\titles\*.png canvas
 // Segoe UI (ViceHook's overlay font): baseline 1.079 em below the box top, cap height 0.70 em.
@@ -324,6 +324,13 @@ static void refreshThemeLists(const std::vector<std::string>& names) {
             if (it.i == &settings.accent) it.opts = names;
 }
 int currentMenu() { return g_nav.empty() ? -1 : g_nav.back().menu; }
+const Item* selectedItem() {
+    if (!g_open || textInputActive() || g_nav.empty()) return nullptr;
+    const Frame& f = g_nav.back();
+    const Menu& m = get(f.menu);
+    if (f.sel < 0 || f.sel >= int(m.items.size())) return nullptr;
+    return &m.items[size_t(f.sel)];
+}
 
 static Item& addItem(Menu& m, Type t, std::string label, std::string desc) {
     m.items.emplace_back();
@@ -369,6 +376,15 @@ Menu& Menu::info(std::string l, std::string d, std::function<std::string()> v) {
 Menu& Menu::exp() { if (!items.empty()) items.back().badge = Badge::Exp; return *this; }
 Menu& Menu::na() { if (!items.empty()) items.back().badge = Badge::NA; return *this; }
 Menu& Menu::val(std::function<std::string()> v) { if (!items.empty()) items.back().value = std::move(v); return *this; }
+Menu& Menu::preview(uint64_t key, uint8_t kind, std::string cat, std::string model) {
+    if (!items.empty()) {
+        items.back().previewKey = key;
+        items.back().previewKind = kind;
+        items.back().previewCat = std::move(cat);
+        items.back().previewModel = std::move(model);
+    }
+    return *this;
+}
 
 static void runRebuild(int id) {
     Menu& m = get(id);
@@ -1173,20 +1189,17 @@ void drawMenu() {
     vgrad(x, y, w, th::BannerH, builtinXmas ? xmas::BannerTop : th::BannerTop, builtinXmas ? xmas::BannerBottom : th::BannerBottom);
     if (g_look.banner >= 0) drawImage(g_look.banner, x, y, w, th::BannerH, g_alpha * g_look.bannerAlpha);
     if (snowOn) xmas::snow(x, y, w, th::BannerH, 34, 0xC8);
-    if (g_look.bannerLines)
-        for (int i = 0; i < 3; ++i)
-            rect(x, y + th::BannerH - PY(7.f + i * 6.f), w, PY(1), WithA(acc2, uint32_t(0x34 - i * 0x10)));
     hgrad(x, y, w, PY(2), acc, acc2);
     int logo = settings.showLogo ? (g_look.logo >= 0 ? g_look.logo : logoTex()) : -1;
     const float logoAspect = g_look.logo >= 0 && g_look.logoAspect > 0.f ? g_look.logoAspect : g_logoAspect;
     if (logo >= 0) {
-        float lh = th::BannerH * 0.78f * g_look.logoScale, lw = lh * logoAspect * (g_winH / g_winW);
-        if (lw > w * 0.88f) { lw = w * 0.88f; lh = lw / (logoAspect * (g_winH / g_winW)); }
-        drawImage(logo, SnapX(x + (w - lw) * 0.5f), SnapY(y + (th::BannerH - lh) * 0.44f), lw, lh, g_alpha);
+        float lh = th::BannerH * 0.72f * g_look.logoScale, lw = lh * logoAspect * (g_winH / g_winW);
+        if (lw > w * 0.84f) { lw = w * 0.84f; lh = lw / (logoAspect * (g_winH / g_winW)); }
+        drawImage(logo, SnapX(x + (w - lw) * 0.5f), SnapY(y + (th::BannerH - lh) * 0.48f), lw, lh, g_alpha);
     } else {
-        float cx = x + w * 0.5f, cy = y + th::BannerH * 0.44f;
-        text("CRON", cx + PX(3), cy + PY(3), 0.048f, WithA(acc2, 0xB8), 1);
-        text("CRON", cx, cy, 0.048f, 0xFFFFFFFF, 1);
+        float cx = x + w * 0.5f, cy = y + th::BannerH * 0.48f;
+        text("CRON", cx + PX(2), cy + PY(2), 0.038f, WithA(acc2, 0xB8), 1);
+        text("CRON", cx, cy, 0.038f, 0xFFFFFFFF, 1);
     }
     if (g_look.version)
         text("v" KEROSENE_VERSION_STRING, x + w - PX(9), y + th::BannerH - PY(12), th::TextFooter - 0.001f, WithA(th::TextDim, 0xD0), 2);
